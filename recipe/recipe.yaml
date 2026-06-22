@@ -1,0 +1,60 @@
+context:
+  version: ${{ env.get("GIT_DESCRIBE_TAG", default="0.0.0") | replace("release-", "") }}
+  build_number: ${{ env.get("GIT_DESCRIBE_NUMBER", default="0") }}
+  build_hash: ${{ env.get("GIT_DESCRIBE_HASH", default="unknown") }}
+
+package:
+  name: libmdsplus-treefile-pelican
+  version: ${{ version }}
+
+source:
+  path: ..
+
+build:
+  number: 0
+  string: ${{ build_number }}_${{ build_hash }}
+  script:
+    - mkdir -p build
+    - cd build
+    - cmake -DCMAKE_INSTALL_PREFIX=$PREFIX ..
+    - make
+    - make install
+
+requirements:
+  build:
+    - ${{ compiler('c') }}
+    - ${{ stdlib('c') }}
+    - cmake
+    - make
+    - pkg-config
+  host:
+    # Build-time: provides <fdpio.h> + libfdpio2 to link against. Its weak
+    # run_export pins the matching libfdpio2 at run time automatically.
+    - libfdpio2 >=2.0,<3
+
+tests:
+  - script:
+      content:
+        # The shared object must be installed under the loader's image name.
+        - test -f $PREFIX/lib/libMdsTreeFilePELICAN.so
+        # ...and must export the FileIo entry point with default visibility.
+        - nm -D --defined-only $PREFIX/lib/libMdsTreeFilePELICAN.so | grep -q " T FileIo"
+        # ...and must resolve its libfdpio2 dependency.
+        - ldd $PREFIX/lib/libMdsTreeFilePELICAN.so | grep -qi fdpio
+
+about:
+  homepage: https://github.com/GA-FDP/libmdsplus-treefile-pelican
+  license: Apache-2.0
+  license_file: LICENSE
+  summary: MDSplus tree-file backend plugin for pelican:// trees (via libfdpio2)
+  description: |
+    A loadable MDSplus treeshr backend (libMdsTreeFilePELICAN.so) that serves
+    tree files addressed by pelican:// (and other libfdpio2) URLs. MDSplus'
+    pluggable TreeFileIo seam loads it on demand by image name when a
+    pelican:// tree path is opened; the plugin wraps the libfdpio2 transport
+    and adds no dependency to MDSplus core.
+  repository: https://github.com/GA-FDP/libmdsplus-treefile-pelican
+
+extra:
+  recipe-maintainers:
+    - sammuli
