@@ -1,5 +1,10 @@
 # libmdsplus-treefile-pelican
 
+> **Retired (December 2026). This repository is archived.** It has no consumer left:
+> fdp-core 1.42.0 reads `pelican://` trees with stock conda-forge `mdsplus` and the
+> `mdsip-pelican` plugin from [GA-FDP/xrdoss-mdsplus](https://github.com/GA-FDP/xrdoss-mdsplus).
+> The upstream `TreeFileIo` seam it relied on (MDSplus/mdsplus#3062) was closed unmerged.
+
 An out-of-tree **MDSplus tree-file backend** that lets MDSplus open trees
 addressed by `pelican://` URLs (and other [libfdpio2](https://github.com/GA-FDP/libfdpio)
 transports), with **no changes to and no dependency added to MDSplus core**.
